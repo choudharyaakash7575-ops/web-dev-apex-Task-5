@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ApexShop - a demo online store built with HTML, CSS and JavaScript for the ApexPlanet Web Development Internship (Task 5).">
+  <meta name="theme-color" content="#0b5d56">
+  <title>ApexShop | Capstone Project - Task 5</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b5d56'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EA%3C/text%3E%3C/svg%3E">
+  <script>try{var t=localStorage.getItem("apexshop_theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <link rel="stylesheet" href="dist/style.min.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="logo" href="#top" id="top">Apex<span>Shop</span></a>
+    <div class="search">
+      <label class="sr" for="search">Search products</label>
+      <input type="search" id="search" placeholder="Search products..." autocomplete="off">
+    </div>
+    <div class="actions">
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch to dark mode">🌙</button>
+      <button type="button" class="cart-btn" id="cartBtn" aria-label="Open cart">🛒 <span>Cart</span> <span class="badge" id="cartCount">0</span></button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Everything you need, delivered.</h1>
+    <p>Free delivery on orders above ₹999.</p>
+  </section>
+
+  <main>
+    <section class="filters" aria-label="Product filters">
+      <div class="chips" id="chips" role="group" aria-label="Categories">
+        <button type="button" class="chip" data-cat="all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-cat="electronics" aria-pressed="false">Electronics</button>
+        <button type="button" class="chip" data-cat="fashion" aria-pressed="false">Fashion</button>
+        <button type="button" class="chip" data-cat="home" aria-pressed="false">Home</button>
+        <button type="button" class="chip" data-cat="fitness" aria-pressed="false">Fitness</button>
+      </div>
+      <div class="selects">
+        <div class="field">
+          <label for="price">Price</label>
+          <select id="price">
+            <option value="all">Any price</option>
+            <option value="0-500">Under ₹500</option>
+            <option value="500-1500">₹500 to ₹1,500</option>
+            <option value="1500-99999">Over ₹1,500</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sort">Sort by</label>
+          <select id="sort">
+            <option value="featured">Featured</option>
+            <option value="rating">Rating: high to low</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <p class="result-count" id="resultCount" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>No products match your filters. <button type="button" class="link-btn" id="resetBtn">Reset filters</button></p>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 Aakash | ApexShop is a demo project built for the ApexPlanet Internship Program. No real orders are placed.</p>
+  </footer>
+
+  <!-- Overlay + dialogs -->
+  <div class="overlay" id="overlay" hidden></div>
+
+  <div class="modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle" hidden>
+    <button type="button" class="close" data-close aria-label="Close">✕</button>
+    <div class="pm">
+      <div class="pm-img"><img id="pmImg" src="" alt="" width="400" height="300"></div>
+      <div class="pm-info">
+        <span class="cat" id="pmCat"></span>
+        <h2 id="pmTitle"></h2>
+        <p class="rating" id="pmRating"></p>
+        <p id="pmDesc"></p>
+        <p class="price big" id="pmPrice"></p>
+        <button type="button" class="btn" id="pmAdd">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" hidden>
+    <div class="drawer-head">
+      <h2 id="cartTitle">Your Cart</h2>
+      <button type="button" class="close static" data-close aria-label="Close cart">✕</button>
+    </div>
+    <ul class="cart-list" id="cartList"></ul>
+    <p class="empty" id="cartEmpty">Your cart is empty.</p>
+    <div class="cart-foot" id="cartFoot">
+      <div class="row"><span>Subtotal</span><span id="subTotal"></span></div>
+      <div class="row"><span>Delivery</span><span id="shipping"></span></div>
+      <div class="row total"><span>Total</span><span id="grandTotal"></span></div>
+      <button type="button" class="btn block" id="checkoutBtn">Checkout</button>
+      <button type="button" class="link-btn" id="clearCart">Clear cart</button>
+    </div>
+  </aside>
+
+  <div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="coTitle" hidden>
+    <button type="button" class="close" data-close aria-label="Close">✕</button>
+    <div id="coFormWrap">
+      <h2 id="coTitle">Checkout</h2>
+      <p class="muted" id="coSummary"></p>
+      <form id="coForm" novalidate>
+        <div class="two">
+          <div class="field"><label for="coName">Full name *</label><input type="text" id="coName" autocomplete="name"><span class="err" id="coNameErr"></span></div>
+          <div class="field"><label for="coEmail">Email *</label><input type="email" id="coEmail" autocomplete="email"><span class="err" id="coEmailErr"></span></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="coPhone">Mobile number *</label><input type="tel" id="coPhone" inputmode="numeric" maxlength="10" autocomplete="tel"><span class="err" id="coPhoneErr"></span></div>
+          <div class="field"><label for="coPin">PIN code *</label><input type="text" id="coPin" inputmode="numeric" maxlength="6" autocomplete="postal-code"><span class="err" id="coPinErr"></span></div>
+        </div>
+        <div class="field"><label for="coAddress">Delivery address *</label><textarea id="coAddress" rows="3" autocomplete="street-address"></textarea><span class="err" id="coAddressErr"></span></div>
+        <button type="submit" class="btn block">Place Order</button>
+      </form>
+    </div>
+    <div id="coDone" class="center" hidden>
+      <div class="tick" aria-hidden="true">✓</div>
+      <h2>Order placed!</h2>
+      <p id="coDoneMsg"></p>
+      <button type="button" class="btn" data-close>Continue Shopping</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="dist/app.min.js" defer></script>
+</body>
+</html>
